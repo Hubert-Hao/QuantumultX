@@ -1,3 +1,4 @@
+$notify("航旅纵横", "脚本已执行", "Umetrip.js V5");
 const req = $request || {};
 const res = $response || {};
 const headers = req.headers || {};
