@@ -21,9 +21,7 @@ function log(message) {
   if (DEBUG) console.log("UMETRIP " + message);
 }
 const isUmetripNative = /\/gateway\/api\/umetrip\/native/i.test(String(req.url || ""));
-const bodySize = (res.bodyBytes || res.body || {}).byteLength
-    || (res.bodyBytes || res.body || {}).length
-    || 0;
+const bodySize = (res.bodyBytes || res.body || {}).byteLength || (res.bodyBytes || res.body || {}).length || 0;
 if (!isUmetripNative && EMPTY_PAYLOAD_RESPONSE.indexOf(rpid) < 0) {
   $done({});
 } else if (bodySize > 300000) {
@@ -33,14 +31,14 @@ if (!isUmetripNative && EMPTY_PAYLOAD_RESPONSE.indexOf(rpid) < 0) {
 const raw = res.bodyBytes || res.body;
 const body = raw instanceof ArrayBuffer
     ? new Uint8Array(raw)
-    console.log(
+    : raw;
+
+console.log(
     "UMETRIP V7 | RPID: " + rpid +
     " | Type: " + Object.prototype.toString.call(raw) +
     " | Length: " + bodySize
 );
-    "\n长度: " + (raw?.byteLength || raw?.length || 0)
-);
-  if (!(body instanceof Uint8Array)) {
+if (!(body instanceof Uint8Array)) {
     log("body is not Uint8Array (" + typeof body + "); passthrough");
     $done({});
   } else {
@@ -357,6 +355,7 @@ const body = raw instanceof ArrayBuffer
         $done({});
       }
     } else if (!isRelevant(body)) {
+    log("Skipped by relevance filter: " + rpid);
       $done({});
     } else {
       try {
@@ -404,7 +403,12 @@ const body = raw instanceof ArrayBuffer
           );
         }
         if (changed) {
-          $done({ bodyBytes: concat(kept).buffer });
+          const output = concat(kept);
+log("Modified: " + rpid +
+    " | Removed: " + stats.removed +
+    " | Before: " + body.length +
+    " | After: " + output.length);
+$done({ bodyBytes: output.buffer });
         } else {
           $done({});
         }
