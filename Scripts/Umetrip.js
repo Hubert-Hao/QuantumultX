@@ -7,7 +7,7 @@ function rpidFromUrl(url) {
 }
 const rpid =
   String(headers.rpid || headers.Rpid || "").trim() || rpidFromUrl(req.url);
-const EMPTY_PAYLOAD_RESPONSE = [];
+const EMPTY_PAYLOAD_RESPONSE = ["1000019", "1420002", "1370286", "1430064"];
 const HOME_KEEP_GROUPS = [
   10277, 10691, 111358, 111411, 111352, 111406, 111407, 111365, 111448
 ];
@@ -21,24 +21,16 @@ function log(message) {
   if (DEBUG) console.log("UMETRIP " + message);
 }
 const isUmetripNative = /\/gateway\/api\/umetrip\/native/i.test(String(req.url || ""));
-const bodySize = (res.bodyBytes || res.body || {}).byteLength || (res.bodyBytes || res.body || {}).length || 0;
+const raw = res.bodyBytes || res.body;
+const bodySize = raw ? (raw.byteLength || raw.length || 0) : 0;
 if (!isUmetripNative && EMPTY_PAYLOAD_RESPONSE.indexOf(rpid) < 0) {
   $done({});
 } else if (bodySize > 300000) {
   log("skip large body: " + rpid + " " + bodySize);
   $done({});
 } else {
-const raw = res.bodyBytes || res.body;
-const body = raw instanceof ArrayBuffer
-    ? new Uint8Array(raw)
-    : raw;
-
-console.log(
-    "UMETRIP V7 | RPID: " + rpid +
-    " | Type: " + Object.prototype.toString.call(raw) +
-    " | Length: " + bodySize
-);
-if (!(body instanceof Uint8Array)) {
+  const body = raw instanceof ArrayBuffer ? new Uint8Array(raw) : raw;
+  if (!(body instanceof Uint8Array)) {
     log("body is not Uint8Array (" + typeof body + "); passthrough");
     $done({});
   } else {
@@ -355,7 +347,6 @@ if (!(body instanceof Uint8Array)) {
         $done({});
       }
     } else if (!isRelevant(body)) {
-    log("Skipped by relevance filter: " + rpid);
       $done({});
     } else {
       try {
@@ -403,12 +394,7 @@ if (!(body instanceof Uint8Array)) {
           );
         }
         if (changed) {
-          const output = concat(kept);
-log("Modified: " + rpid +
-    " | Removed: " + stats.removed +
-    " | Before: " + body.length +
-    " | After: " + output.length);
-$done({ bodyBytes: output.buffer });
+          $done({ bodyBytes: concat(kept).buffer });
         } else {
           $done({});
         }
