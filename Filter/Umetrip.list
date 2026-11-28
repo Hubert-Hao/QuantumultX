@@ -1,0 +1,5 @@
+# NAME: 航旅纵横去广告
+# ORIGINAL: xingjiu29
+
+host, sensors.umetrip.com.cn, reject
+host, analytics.umetrip.com, reject
