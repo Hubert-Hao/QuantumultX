@@ -21,7 +21,9 @@ function log(message) {
   if (DEBUG) console.log("UMETRIP " + message);
 }
 const isUmetripNative = /\/gateway\/api\/umetrip\/native/i.test(String(req.url || ""));
-const bodySize = res.body && res.body.length ? res.body.length : 0;
+const bodySize = (res.bodyBytes || res.body || {}).byteLength
+    || (res.bodyBytes || res.body || {}).length
+    || 0;
 if (!isUmetripNative && EMPTY_PAYLOAD_RESPONSE.indexOf(rpid) < 0) {
   $done({});
 } else if (bodySize > 300000) {
@@ -31,12 +33,11 @@ if (!isUmetripNative && EMPTY_PAYLOAD_RESPONSE.indexOf(rpid) < 0) {
 const raw = res.bodyBytes || res.body;
 const body = raw instanceof ArrayBuffer
     ? new Uint8Array(raw)
-    : raw;
-
-$notify(
-    "航旅纵横 V6",
-    "RPID: " + rpid,
-    "类型: " + Object.prototype.toString.call(raw) +
+    console.log(
+    "UMETRIP V7 | RPID: " + rpid +
+    " | Type: " + Object.prototype.toString.call(raw) +
+    " | Length: " + bodySize
+);
     "\n长度: " + (raw?.byteLength || raw?.length || 0)
 );
   if (!(body instanceof Uint8Array)) {
