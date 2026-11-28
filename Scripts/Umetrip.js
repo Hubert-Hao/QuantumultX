@@ -1,4 +1,3 @@
-$notify("航旅纵横", "脚本已执行", "Umetrip.js V5");
 const req = $request || {};
 const res = $response || {};
 const headers = req.headers || {};
@@ -29,7 +28,17 @@ if (!isUmetripNative && EMPTY_PAYLOAD_RESPONSE.indexOf(rpid) < 0) {
   log("skip large body: " + rpid + " " + bodySize);
   $done({});
 } else {
-  const raw = res.bodyBytes || res.body; const body = raw instanceof ArrayBuffer ? new Uint8Array(raw) : raw;
+const raw = res.bodyBytes || res.body;
+const body = raw instanceof ArrayBuffer
+    ? new Uint8Array(raw)
+    : raw;
+
+$notify(
+    "航旅纵横 V6",
+    "RPID: " + rpid,
+    "类型: " + Object.prototype.toString.call(raw) +
+    "\n长度: " + (raw?.byteLength || raw?.length || 0)
+);
   if (!(body instanceof Uint8Array)) {
     log("body is not Uint8Array (" + typeof body + "); passthrough");
     $done({});
